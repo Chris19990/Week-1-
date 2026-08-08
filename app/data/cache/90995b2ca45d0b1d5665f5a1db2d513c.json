@@ -1,0 +1,13 @@
+{
+  "query": "je veux payer une facture",
+  "response": {
+    "success": true,
+    "response": "Vous pouvez effectuer le paiement en ligne sur notre site ou vous rendre directement à la boutique pour payer en espèces.",
+    "rag_used": false,
+    "context": null,
+    "cached": false,
+    "time": "82.30s",
+    "sources": []
+  },
+  "timestamp": "2026-08-08T13:39:55.749216"
+}

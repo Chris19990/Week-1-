@@ -1,0 +1,15 @@
+{
+  "query": "quels sont les prix disponible?",
+  "response": {
+    "success": true,
+    "response": "Prix non spécifiés dans le contexte. Je ne sais pas.",
+    "rag_used": true,
+    "context": "📌 Promotions en cours :\n- Étudiants : 15% de réduction sur tous les forfaits (carte étudiant)\n- Parrainage : 1 mois offert pour chaque nouveau client\n- Familles : 20% de réduction sur la 3ème ligne\n- Fidélité : 1 mois offert après 12 mois d'abonnement.",
+    "cached": false,
+    "time": "7.24s",
+    "sources": [
+      "informations_completes_10"
+    ]
+  },
+  "timestamp": "2026-08-08T13:42:55.411875"
+}

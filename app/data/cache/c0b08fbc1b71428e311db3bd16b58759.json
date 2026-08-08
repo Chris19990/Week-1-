@@ -1,0 +1,16 @@
+{
+  "query": "le prix des forfaits",
+  "response": {
+    "success": true,
+    "response": "Je ne sais pas.",
+    "rag_used": true,
+    "context": "📌 Contacter le service client :\n- Téléphone : 1234 (gratuit depuis ABC) - 24h/24\n- Email : support@abc-communications. com\n- Chat en ligne : 8h-22h sur le site web.\n\n📌 Promotions en cours :\n- Étudiants : 15% de réduction sur tous les forfaits (carte étudiant)\n- Parrainage : 1 mois offert pour chaque nouveau client\n- Familles : 20% de réduction sur la 3ème ligne\n- Fidélité : 1 mois offert après 12 mois d'abonnement.",
+    "cached": false,
+    "time": "13.13s",
+    "sources": [
+      "informations_completes_8",
+      "informations_completes_10"
+    ]
+  },
+  "timestamp": "2026-08-08T13:43:34.580109"
+}
