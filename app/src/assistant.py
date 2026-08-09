@@ -1,12 +1,10 @@
 """
 Module principal de l'assistant
-Contexte renforcé
 """
 
 import requests
 import json
 import re
-import time
 from typing import Dict, Any
 
 from .config import OLLAMA_API_URL, MODEL_CHAT, SYSTEM_PROMPT, TOP_K_RESULTS
@@ -20,12 +18,6 @@ class ABCAssistant:
         self.system_prompt = SYSTEM_PROMPT
         self.rag_engine = RAGEngine()
         self.memory = []
-        self.stats = {
-            "total_requests": 0,
-            "rag_requests": 0,
-            "greeting_requests": 0,
-            "avg_response_time": 0
-        }
     
     def _is_greeting(self, message: str) -> bool:
         greetings = [
@@ -61,8 +53,8 @@ class ABCAssistant:
     
     def chat(self, message: str, use_rag: bool = None) -> Dict[str, Any]:
         try:
+            # Salutations
             if self._is_greeting(message):
-                self.stats["greeting_requests"] += 1
                 return {
                     "success": True,
                     "response": "Bonjour ! Comment puis-je vous aider ?",
@@ -78,28 +70,24 @@ class ABCAssistant:
             rag_used = False
             
             if use_rag:
-                self.stats["rag_requests"] += 1
                 rag_results = self.rag_engine.search(message, top_k=TOP_K_RESULTS)
                 
                 if rag_results:
-                    # Contexte clair et structuré
-                    context = self.rag_engine.format_context(rag_results)
+                    # Formater le contexte clairement
+                    context_parts = []
+                    for r in rag_results:
+                        context_parts.append(r['content'])
+                    context = "\n---\n".join(context_parts)
+                    
                     messages.append({
                         "role": "system",
-                        "content": f"""CONTEXTE OBLIGATOIRE - TU DOIS UTILISER CES INFORMATIONS :
-
-{context}
-
-RÈGLES :
-1. Réponds UNIQUEMENT avec les informations ci-dessus
-2. Si la question n'est pas couverte, dis "Je ne sais pas"
-3. Ne rajoute JAMAIS d'informations personnelles"""
+                        "content": f"CONTEXTE:\n{context}"
                     })
                     rag_used = True
                 else:
                     messages.append({
                         "role": "system",
-                        "content": "Aucune information trouvée. Réponds 'Je ne sais pas'."
+                        "content": "Aucune information. Réponds 'Je ne sais pas'."
                     })
             
             messages.append({"role": "user", "content": message})
@@ -111,25 +99,22 @@ RÈGLES :
                 "temperature": 0.0,
                 "num_predict": 80,
                 "top_p": 0.9,
-                "repeat_penalty": 1.2,
-                "stop": ["CONTEXTE", "RÈGLES"]
+                "repeat_penalty": 1.2
             }
             
             response = requests.post(
                 f"{self.ollama_url}/chat",
                 json=payload,
-                timeout=180
+                timeout=120
             )
             response.raise_for_status()
             result = response.json()
             
             response_text = result["message"]["content"]
             
-            # Nettoyage
+            # Nettoyer
             response_text = re.sub(r'(D\'après|d\'après|Selon|selon)\s+(le document|nos documents|la source)', '', response_text)
             response_text = re.sub(r'\s+', ' ', response_text).strip()
-            
-            self.stats["total_requests"] += 1
             
             return {
                 "success": True,
@@ -150,14 +135,6 @@ RÈGLES :
                 "response": "Je suis désolée, une erreur s'est produite.",
                 "error": str(e)
             }
-    
-    def get_stats(self) -> Dict[str, Any]:
-        return {
-            "total_requests": self.stats["total_requests"],
-            "rag_requests": self.stats["rag_requests"],
-            "greeting_requests": self.stats["greeting_requests"],
-            "avg_response_time": f"{self.stats['avg_response_time']:.2f}s"
-        }
     
     def clear_memory(self):
         self.memory = []

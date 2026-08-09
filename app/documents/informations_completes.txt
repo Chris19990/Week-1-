@@ -75,8 +75,6 @@ CONTACTER LE SERVICE CLIENT :
 PARTENAIRES D'ABC COMMUNICATIONS
 ============================================================
 
-Les partenaires d'ABC Communications sont :
-
 PARTENAIRES TECHNOLOGIQUES :
 - Huawei
 - Nokia

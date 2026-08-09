@@ -1,5 +1,5 @@
 """
-Moteur RAG pour l'assistant
+Moteur RAG optimisé pour la rapidité
 """
 
 import chromadb
@@ -27,25 +27,22 @@ class RAGEngine:
         except:
             return self.client.create_collection(name=self.collection_name)
     
-    def search(self, query: str, top_k: int = 3) -> List[Dict[str, Any]]:
+    def search(self, query: str, top_k: int = 2) -> List[Dict[str, Any]]:
         try:
             results = self.collection.query(query_texts=[query], n_results=top_k)
             documents = []
             if results and results.get('documents') and results['documents'][0]:
                 for i, doc in enumerate(results['documents'][0]):
-                    source = results['metadatas'][0][i]['source']
-                    documents.append({
-                        "content": doc,
-                        "source": source
-                    })
+                    source = results['metadatas'][0][i]['source'] if results.get('metadatas') else "inconnu"
+                    documents.append({"content": doc, "source": source})
             return documents
         except:
             return []
     
     def format_context(self, documents: List[Dict[str, Any]]) -> str:
         if not documents:
-            return "Aucun document pertinent trouvé."
-        return "\n---\n".join([f"📄 {d['source']}\n{d['content']}" for d in documents])
+            return ""
+        return "\n".join([doc['content'] for doc in documents])
     
     def get_stats(self) -> Dict[str, Any]:
         return {
